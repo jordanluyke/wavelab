@@ -1,4 +1,4 @@
-# WaveLine
+# WaveLab
 
 An interactive Angular page for waves on a transmission line. It animates the incident wave, the reflected wave, and their sum, and it shows how the load reflection coefficient Γ turns a traveling wave into a hybrid or standing wave. A two-section view splits the line into two successive sections with a transition point and impedance ratio Z₂/Z₁.
 
@@ -18,7 +18,7 @@ npm test
 npm run build
 ```
 
-The production build is written to `dist/waveline/browser`. `public/CNAME` is copied there for GitHub Pages (`waveline.jordanluyke.com`).
+The production build is written to `dist/wavelab/browser`. `public/CNAME` is copied there for GitHub Pages (`wavelab.jordanluyke.com`).
 
 ```bash
 npm run deploy
