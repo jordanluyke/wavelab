@@ -18,6 +18,14 @@ npm test
 npm run build
 ```
 
+The production build is written to `dist/waveline-lab/browser`. `public/CNAME` is copied there for GitHub Pages (`waveline.jordanluyke.com`).
+
+```bash
+npm run deploy
+```
+
+Deploy builds that folder and pushes it to `gh-pages`. The first run creates the branch. It does not switch your current branch.
+
 ## What you can change
 
 - Line length in wavelengths, from `0.25 λ` to `4.00 λ` in `0.25` steps

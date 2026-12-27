@@ -5,7 +5,8 @@ You are an expert in TypeScript, Angular, and accessible interfaces. You write f
 ```bash
 npm run dev # ng serve
 npm test # unit tests
-npm run build # production build
+npm run build # dist/waveline-lab/browser, including public/CNAME. Stamps a build id into index.html and version.txt
+npm run deploy # push that build to the gh-pages branch
 ```
 
 There is no backend.
