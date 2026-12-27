@@ -18,7 +18,7 @@ import {
   yToPx,
   type PlotBox,
 } from '@/app/lib/canvas';
-import { peakField } from '@/app/lib/waves';
+import { peakInstantaneousPower } from '@/app/lib/waves';
 import { Term } from '@/app/shared/term/term';
 
 const POWER_PAD = { left: 44, right: 12, top: 22, bottom: 28 };
@@ -93,13 +93,7 @@ export class InsightPlots {
     const params = this.state.params();
     const line = this.state.line();
     const time = this.timeFromPhase(phase);
-    const peak = peakField(line);
-    const yMax =
-      Math.max(
-        0.4,
-        peak.voltage * peak.current,
-        (params.amplitude * params.amplitude) / params.z0,
-      ) * 2.2;
+    const yMax = Math.max(0.25, peakInstantaneousPower(line) * 1.2);
 
     drawFrame(ctx, box);
     this.drawZero(ctx, box, yMax);

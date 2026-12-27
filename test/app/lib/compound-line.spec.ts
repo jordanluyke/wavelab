@@ -6,7 +6,13 @@ import {
   transitionGammaOf,
   type MediumParams,
 } from '@/app/lib/compound-line';
-import { createLine, defaultParams, voltageMarkers, type LineParams } from '@/app/lib/waves';
+import {
+  createLine,
+  defaultParams,
+  peakInstantaneousPower,
+  voltageMarkers,
+  type LineParams,
+} from '@/app/lib/waves';
 
 function params(overrides: Partial<MediumParams> = {}): MediumParams {
   const base: LineParams = defaultParams();
@@ -204,5 +210,26 @@ describe('CompoundLine', () => {
     for (let i = 1; i < leftNodes.length; i++) {
       expect((leftNodes[i] ?? 0) - (leftNodes[i - 1] ?? 0)).toBeCloseTo(0.25, 2);
     }
+  });
+
+  it('tracks peak instantaneous power on a two-section standing wave', () => {
+    const standing = params({
+      z2: 2,
+      gammaMag: 1,
+      gammaPhase: 0,
+      frequency: 1,
+      transitionX: 0.875,
+    });
+    const line = createCompoundLine(standing);
+    const period = 1 / standing.frequency;
+    let sampled = 0;
+    for (let i = 0; i <= 80; i++) {
+      const x = (line.length * i) / 80;
+      for (let j = 0; j < 80; j++) {
+        sampled = Math.max(sampled, Math.abs(line.sample(x, (j / 80) * period).power));
+      }
+    }
+    expect(peakInstantaneousPower(line)).toBeCloseTo(sampled, 2);
+    expect(sampled).toBeGreaterThan(0.2);
   });
 });

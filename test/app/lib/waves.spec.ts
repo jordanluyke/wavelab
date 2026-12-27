@@ -5,12 +5,31 @@ import {
   lengthChangePhaseShift,
   loadImpedanceOf,
   metricsOf,
+  peakField,
+  peakInstantaneousPower,
   voltageMarkers,
   type LineParams,
 } from '@/app/lib/waves';
 
 function params(overrides: Partial<LineParams> = {}): LineParams {
   return { ...defaultParams(), ...overrides };
+}
+
+function sampledPeakPower(
+  line: { length: number; sample: (x: number, t: number) => { power: number } },
+  frequency: number,
+  space = 80,
+  time = 80,
+): number {
+  const period = 1 / frequency;
+  let peak = 0;
+  for (let i = 0; i <= space; i++) {
+    const x = (line.length * i) / space;
+    for (let j = 0; j < time; j++) {
+      peak = Math.max(peak, Math.abs(line.sample(x, (j / time) * period).power));
+    }
+  }
+  return peak;
 }
 
 function peakPosition(sampleAt: (x: number) => number, length: number, samples = 400): number {
@@ -111,6 +130,32 @@ describe('UniformLine', () => {
       (marker) => marker.kind,
     );
     expect(kinds).toEqual(['node', 'antinode']);
+  });
+
+  it('scales standing-wave power from p = v·i, not peak V times peak I', () => {
+    const standing = params({ gammaMag: 1, gammaPhase: 0, frequency: 1, amplitude: 1 });
+    const line = createLine(standing);
+    const peak = peakField(line);
+    const sampled = sampledPeakPower(line, standing.frequency);
+    const scaled = peakInstantaneousPower(line);
+
+    expect(peak.voltage * peak.current).toBeGreaterThan(3);
+    expect(sampled).toBeCloseTo(1, 2);
+    expect(scaled).toBeCloseTo(sampled, 2);
+    expect(scaled).toBeLessThan(peak.voltage * peak.current);
+  });
+
+  it('matches the traveling-wave peak power A² / Z₀', () => {
+    const traveling = params({ gammaMag: 0, frequency: 1, amplitude: 1, z0: 1 });
+    const line = createLine(traveling);
+    expect(peakInstantaneousPower(line)).toBeCloseTo(1, 2);
+    expect(sampledPeakPower(line, traveling.frequency)).toBeCloseTo(1, 2);
+  });
+
+  it('matches sampled peak power on a hybrid line', () => {
+    const hybrid = params({ gammaMag: 0.5, gammaPhase: Math.PI / 5, frequency: 1 });
+    const line = createLine(hybrid);
+    expect(peakInstantaneousPower(line)).toBeCloseTo(sampledPeakPower(line, hybrid.frequency), 2);
   });
 
   it('moves the reflected crest to the left', () => {

@@ -269,6 +269,24 @@ export function peakField(line: TransmissionMedium, samples = 400): PeakField {
 }
 
 /**
+ * Peak |p| = |v i| over space and time.
+ *
+ * Instantaneous power at a point swings by |V||I|/2 around the local average,
+ * so the largest |p| is |V||I|/2 + |P_avg|. Using peak |V| times peak |I|
+ * overstates this on a standing wave, where those peaks sit at different places.
+ */
+export function peakInstantaneousPower(line: TransmissionMedium, samples = 400): number {
+  const avg = Math.abs(line.averagePower());
+  let peak = 0;
+  for (let i = 0; i <= samples; i++) {
+    const envelope = line.envelope((line.length * i) / samples);
+    const local = (envelope.voltage * envelope.current) / 2 + avg;
+    if (local > peak) peak = local;
+  }
+  return peak;
+}
+
+/**
  * Voltage nodes and antinodes from the standing-wave envelope.
  * A flat traveling-wave envelope returns no markers.
  */
