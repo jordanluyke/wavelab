@@ -41,7 +41,7 @@ export const GLOSSARY = {
   instantaneousPower:
     'v · i at each point and moment. It can swing positive and negative. Its average is the net power.',
   phasePortrait:
-    'A plot of voltage versus current at the probe, with equal scale on both axes. A straight line means they are in phase. At 90°, the trace is a circle when V and I·Z₀ have equal amplitudes, and an ellipse when those amplitudes differ.',
+    'Voltage versus current at the probe, with equal scale on both axes. A traveling wave draws a straight line. A standing wave draws a circle or ellipse, or a vertical or horizontal line at a node.',
   regime: 'Which pattern the line is showing: traveling, standing, or hybrid.',
   probePosition: 'Probe location as a fraction of the line length. 0 is the source; 1 is the load.',
   twoSection:
