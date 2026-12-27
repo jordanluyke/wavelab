@@ -33,7 +33,7 @@
   left: 0;
   z-index: 30;
   width: max-content;
-  max-width: min(18rem, 72vw);
+  max-width: min(18rem, calc(100vw - 1rem));
   padding: 0.55rem 0.7rem;
   border: 1px solid #2a4154;
   border-radius: 8px;
@@ -46,9 +46,20 @@
   text-align: left;
   text-transform: none;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  transform: translateX(var(--tip-shift, 0px));
+  visibility: hidden;
+}
+
+.term-tip-ready {
+  visibility: visible;
 }
 
 .term-end .term-tip {
   left: auto;
   right: 0;
+}
+
+.term-above .term-tip {
+  top: auto;
+  bottom: calc(100% + 0.4rem);
 }
