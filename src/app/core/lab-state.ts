@@ -27,7 +27,7 @@ const DEFAULT_WAVES_ON_LINE = 2;
 const DEFAULT_FREQUENCY_HZ = 0.5;
 /** Hybrid |Γ| on first visit and after Reset. */
 const DEFAULT_HYBRID_GAMMA_MAG = 0.5;
-const DEFAULT_IMPEDANCE_RATIO = 2;
+const DEFAULT_IMPEDANCE_RATIO = 4;
 const DEFAULT_SECOND_SECTION_WAVES = 0.25;
 const MIN_SECTION_WAVES = 0.25;
 const SECTION_STEP = 0.25;
