@@ -68,7 +68,7 @@ export class InsightPlots {
 
   private record(time: number, phase: number): void {
     const params = this.state.params();
-    const key = `${params.topology}:${params.gammaMag}:${params.gammaPhase}:${params.z2}:${params.transitionX}:${this.state.wavesOnLine()}:${this.state.probeX()}`;
+    const key = `${params.topology}:${params.gammaMag}:${params.gammaPhase}:${params.z2}:${params.transitionX}:${this.state.wavesOnLine()}`;
     if (key !== this.historyKey) {
       this.history.length = 0;
       this.historyKey = key;
