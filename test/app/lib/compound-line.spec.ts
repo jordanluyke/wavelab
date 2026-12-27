@@ -164,10 +164,24 @@ describe('CompoundLine', () => {
   });
 
   it('does not invent second-section nodes on a matched second section', () => {
-    const matched = params({ z2: 8, gammaMag: 0, gammaPhase: 0, transitionX: 0.75 });
-    const markers = voltageMarkers(createCompoundLine(matched), matched.amplitude);
+    const matched = params({
+      z2: 2,
+      gammaMag: 0,
+      gammaPhase: 0,
+      frequency: 0.5,
+      phaseVelocity: 0.25,
+      transitionX: 0.875,
+    });
+    const line = createCompoundLine(matched);
+    const markers = voltageMarkers(line, matched.amplitude, 800, [matched.transitionX]);
     expect(markers.some((marker) => marker.x > matched.transitionX + 0.02)).toBe(false);
     expect(markers.length).toBeGreaterThan(0);
+    expect(new Set(markers.map((marker) => marker.x)).size).toBe(markers.length);
+    expect(
+      voltageMarkers(line, matched.amplitude).some(
+        (marker) => marker.x > matched.transitionX + 0.02,
+      ),
+    ).toBe(false);
   });
 
   it('does not plant a false source node when the second section is not a quarter-wave', () => {

@@ -4,16 +4,9 @@
     <p class="text-xs text-slate-400">
       Click the line to move the
       <app-term key="probe">probe</app-term>. Solid traces are V; dashed traces are
-      <app-term key="z0" align="end">{{ state.currentScaleLabel() }}</app-term>.
-      @if (state.twoSection()) {
-        The
-        <app-term key="transitionPoint">transition point</app-term>
-        splits the
-        <app-term key="firstSection">first section</app-term>
-        from the
-        <app-term key="secondSection">second section</app-term>. Peak second-section rise is
-        <app-term key="voltageRise">{{ state.voltageRiseLabel() }}×</app-term>.
-      }
+      <app-term key="z0" align="end"
+        ><span class="scale-label">{{ state.currentScaleLabel() }}</span></app-term
+      >.
     </p>
   </figcaption>
   <canvas

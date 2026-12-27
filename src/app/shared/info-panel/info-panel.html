@@ -6,23 +6,6 @@
     How <app-term key="gamma">Γ</app-term> shapes the wave
   </h2>
   <p class="mb-4 max-w-3xl text-sm leading-6 text-slate-300">
-    The
-    <app-term key="twoSection">two-section</app-term>
-    view follows Steinmetz’s compound circuit: two successive sections meet at a
-    <app-term key="transitionPoint">transition point</app-term>. Voltage and current are the same on
-    both sides, but the maximum values differ, so the phase angles of the waves change there. That
-    change is a partial reflection. If
-    <app-term key="impedance">impedance</app-term>
-    ratio
-    <app-term key="impedanceRatio">Z₂/Z₁</app-term>
-    is not 1, the
-    <app-term key="transformationRatio">transformation ratio</app-term>
-    √(Z₂/Z₁) is the factor by which maximum voltage rises, and maximum current falls, for the same
-    power. A quarter-wave open second section locks a voltage node at the transition point, and the
-    <app-term key="voltageRise">voltage rise</app-term>
-    grows with the ratio.
-  </p>
-  <p class="mb-4 max-w-3xl text-sm leading-6 text-slate-300">
     <app-term key="gamma">Γ</app-term> is the reflection coefficient: how much of the incoming wave
     the load sends back. The source launches a right-going voltage wave
     <span class="font-mono text-sky-300">A cos(kx − ωt)</span>. The load reflects a left-going wave
@@ -64,4 +47,30 @@
       </p>
     </article>
   </div>
+</section>
+
+<section
+  class="rounded-2xl border border-slate-800 bg-[#0e1a24] p-4 md:p-5"
+  aria-labelledby="compound-heading"
+>
+  <h2 id="compound-heading" class="mb-3 text-sm font-semibold tracking-wide text-slate-100">
+    How the
+    <app-term key="twoSection">two-section</app-term>
+    line works
+  </h2>
+  <p class="max-w-3xl text-sm leading-6 text-slate-300">
+    The two-section view follows Steinmetz’s compound circuit: two successive sections meet at a
+    <app-term key="transitionPoint">transition point</app-term>. Voltage and current are the same on
+    both sides, but the maximum values differ, so the phase angles of the waves change there. That
+    change is a partial reflection. If
+    <app-term key="impedance">impedance</app-term>
+    ratio
+    <app-term key="impedanceRatio">Z₂/Z₁</app-term>
+    is not 1, the
+    <app-term key="transformationRatio">transformation ratio</app-term>
+    √(Z₂/Z₁) is the factor by which maximum voltage rises, and maximum current falls, for the same
+    power. A quarter-wave open second section locks a voltage node at the transition point, and the
+    <app-term key="voltageRise">voltage rise</app-term>
+    grows with the ratio.
+  </p>
 </section>

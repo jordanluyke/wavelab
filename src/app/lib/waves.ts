@@ -296,15 +296,40 @@ export function voltageMarkers(
 
   const flat = FLAT_ENVELOPE * Math.max(amplitude, 1e-6);
   const window = Math.max(8, Math.round(samples / 40));
+  const cuts = sectionCuts(line.length, breaks);
   const markers: Marker[] = [];
   for (let i = 1; i < env.length - 1; i++) {
-    if (locallyFlat(env, i, window, flat)) continue;
+    const x = xs[i] ?? 0;
+    if (cuts.some((cut) => Math.abs(cut - x) < 1e-9)) continue;
+    const range = sectionIndexRange(xs, cuts, x);
+    if (sectionIsFlat(env, range, flat)) continue;
+    if (locallyFlat(env, i, window, flat, range.start, range.end)) continue;
+    if (
+      oneSidedFlat(
+        env,
+        i,
+        Math.max(4, Math.round(samples / 100)),
+        1e-9 * Math.max(amplitude, 1e-6),
+        range.start,
+        range.end,
+      )
+    ) {
+      continue;
+    }
     const prev = env[i - 1] ?? 0;
     const curr = env[i] ?? 0;
     const next = env[i + 1] ?? 0;
-    const x = xs[i] ?? 0;
-    if (curr <= prev && curr <= next) markers.push({ x, kind: 'node' });
-    if (curr >= prev && curr >= next) markers.push({ x, kind: 'antinode' });
+    const prominence = localProminence(env, i, window, range.start, range.end);
+    if (curr <= prev && curr <= next && (curr < prev || curr < next) && prominence.rise >= flat) {
+      markers.push({ x, kind: 'node' });
+    } else if (
+      curr >= prev &&
+      curr >= next &&
+      (curr > prev || curr > next) &&
+      prominence.fall >= flat
+    ) {
+      markers.push({ x, kind: 'antinode' });
+    }
   }
 
   // Endpoints are nodes or antinodes only when the envelope actually turns
@@ -313,18 +338,31 @@ export function voltageMarkers(
   const second = env[1] ?? 0;
   const last = env[env.length - 1] ?? 0;
   const beforeLast = env[env.length - 2] ?? 0;
-  const sourceSpan = envelopeSpan(env, xs, 0, breaks[0] ?? line.length);
-  const loadSpan = envelopeSpan(env, xs, breaks[breaks.length - 1] ?? 0, line.length);
-  if (!locallyFlat(env, 0, window, flat)) {
+  const sourceRange = sectionIndexRange(xs, cuts, 0);
+  const loadRange = sectionIndexRange(xs, cuts, line.length);
+  const sourceSpan = envelopeSpan(env, xs, cuts[0] ?? 0, cuts[1] ?? line.length);
+  const loadSpan = envelopeSpan(
+    env,
+    xs,
+    cuts[cuts.length - 2] ?? 0,
+    cuts[cuts.length - 1] ?? line.length,
+  );
+  if (
+    !sectionIsFlat(env, sourceRange, flat) &&
+    !locallyFlat(env, 0, window, flat, sourceRange.start, sourceRange.end)
+  ) {
     const kind = endpointKind(first, second, sourceSpan, flat);
     if (kind) markers.unshift({ x: 0, kind });
   }
-  if (!locallyFlat(env, env.length - 1, window, flat)) {
+  if (
+    !sectionIsFlat(env, loadRange, flat) &&
+    !locallyFlat(env, env.length - 1, window, flat, loadRange.start, loadRange.end)
+  ) {
     const kind = endpointKind(last, beforeLast, loadSpan, flat);
     if (kind) markers.push({ x: line.length, kind });
   }
 
-  for (const breakX of breaks) {
+  for (const breakX of cuts.slice(1, -1)) {
     const kind = breakKind(line, breakX, flat);
     if (!kind) continue;
     if (markers.some((marker) => Math.abs(marker.x - breakX) < 0.01)) continue;
@@ -379,12 +417,121 @@ function endpointKind(
   return null;
 }
 
-function locallyFlat(env: number[], index: number, window: number, flat: number): boolean {
-  const start = Math.max(0, index - window);
-  const end = Math.min(env.length - 1, index + window);
+function locallyFlat(
+  env: number[],
+  index: number,
+  window: number,
+  flat: number,
+  rangeStart = 0,
+  rangeEnd = env.length - 1,
+): boolean {
+  const start = Math.max(rangeStart, index - window);
+  const end = Math.min(rangeEnd, index + window);
   let min = env[start] ?? 0;
   let max = min;
   for (let i = start; i <= end; i++) {
+    const value = env[i] ?? 0;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  return max - min < flat;
+}
+
+function sectionCuts(length: number, breaks: number[]): number[] {
+  const cuts = [0, length];
+  for (const value of breaks) {
+    if (value > 0 && value < length) cuts.push(value);
+  }
+  cuts.sort((a, b) => a - b);
+  return cuts.filter((value, index) => index === 0 || value - (cuts[index - 1] ?? 0) > 1e-9);
+}
+
+function sectionIndexRange(
+  xs: number[],
+  cuts: number[],
+  x: number,
+): { start: number; end: number } {
+  let from = cuts[0] ?? 0;
+  let to = cuts[cuts.length - 1] ?? 0;
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const startX = cuts[i] ?? 0;
+    const endX = cuts[i + 1] ?? to;
+    if (x >= startX - 1e-12 && x <= endX + 1e-12) {
+      from = startX;
+      to = endX;
+      break;
+    }
+  }
+
+  let start = 0;
+  let end = xs.length - 1;
+  for (let i = 0; i < xs.length; i++) {
+    if ((xs[i] ?? 0) >= from - 1e-12) {
+      start = i;
+      break;
+    }
+  }
+  for (let i = xs.length - 1; i >= 0; i--) {
+    if ((xs[i] ?? 0) <= to + 1e-12) {
+      end = i;
+      break;
+    }
+  }
+  return { start, end };
+}
+
+function oneSidedFlat(
+  env: number[],
+  index: number,
+  window: number,
+  flat: number,
+  rangeStart: number,
+  rangeEnd: number,
+): boolean {
+  const leftStart = Math.max(rangeStart, index - window);
+  const rightEnd = Math.min(rangeEnd, index + window);
+  return spanOf(env, leftStart, index) < flat || spanOf(env, index, rightEnd) < flat;
+}
+
+function spanOf(env: number[], start: number, end: number): number {
+  let min = env[start] ?? 0;
+  let max = min;
+  for (let i = start; i <= end; i++) {
+    const value = env[i] ?? 0;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  return max - min;
+}
+
+function localProminence(
+  env: number[],
+  index: number,
+  window: number,
+  rangeStart: number,
+  rangeEnd: number,
+): { rise: number; fall: number } {
+  const start = Math.max(rangeStart, index - window);
+  const end = Math.min(rangeEnd, index + window);
+  let min = env[index] ?? 0;
+  let max = min;
+  for (let i = start; i <= end; i++) {
+    const value = env[i] ?? 0;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  const curr = env[index] ?? 0;
+  return { rise: max - curr, fall: curr - min };
+}
+
+function sectionIsFlat(
+  env: number[],
+  range: { start: number; end: number },
+  flat: number,
+): boolean {
+  let min = env[range.start] ?? 0;
+  let max = min;
+  for (let i = range.start; i <= range.end; i++) {
     const value = env[i] ?? 0;
     if (value < min) min = value;
     if (value > max) max = value;

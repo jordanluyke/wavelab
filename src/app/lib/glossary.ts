@@ -61,7 +61,7 @@ export const GLOSSARY = {
   z1: 'Z₁ is the characteristic impedance of the first section: how much voltage that section carries for a given current. This lab holds Z₁ at 1.',
   z2: 'Z₂ is the characteristic impedance of the second section: how much voltage that section carries for a given current. This lab sets it from Z₂ / Z₁, with Z₁ held at 1.',
   transitionGamma:
-    'Reflection coefficient at the transition point, looking into the second section. It is zero only when that section’s impedance looks like Z₁.',
+    'Gamma, Γₜ, is the reflection coefficient at the transition point, looking into the second section. It is zero only when that section’s impedance looks like Z₁.',
 } as const;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

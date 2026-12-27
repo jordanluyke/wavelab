@@ -48,20 +48,18 @@
       <dt><app-term key="averagePower">Power flow</app-term></dt>
       <dd>{{ state.powerLabel() }}</dd>
     </div>
-    @if (state.twoSection()) {
-      <div class="stat">
-        <dt><app-term key="transitionGamma">|Γₜ|</app-term></dt>
-        <dd>{{ state.transitionGammaMag().toFixed(2) }}</dd>
-      </div>
-      <div class="stat">
-        <dt><app-term key="voltageRise">V rise</app-term></dt>
-        <dd>{{ state.voltageRiseLabel() }}×</dd>
-      </div>
-      <div class="stat">
-        <dt><app-term key="impedanceRatio">Z₂/Z₁</app-term></dt>
-        <dd>{{ state.impedanceRatioLabel() }}</dd>
-      </div>
-    }
+    <div class="stat" [class.stat-inactive]="!state.twoSection()">
+      <dt><app-term key="transitionGamma">|Γₜ|</app-term></dt>
+      <dd>{{ state.twoSection() ? state.transitionGammaMag().toFixed(2) : '—' }}</dd>
+    </div>
+    <div class="stat" [class.stat-inactive]="!state.twoSection()">
+      <dt><app-term key="voltageRise">V rise</app-term></dt>
+      <dd>{{ state.twoSection() ? state.voltageRiseLabel() + '×' : '—' }}</dd>
+    </div>
+    <div class="stat" [class.stat-inactive]="!state.twoSection()">
+      <dt><app-term key="impedanceRatio">Z₂/Z₁</app-term></dt>
+      <dd>{{ state.twoSection() ? state.impedanceRatioLabel() : '—' }}</dd>
+    </div>
   </dl>
 
   <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">

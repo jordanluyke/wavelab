@@ -25,6 +25,14 @@ figure {
   font-size: 0.95rem;
 }
 
+.stat-inactive {
+  opacity: 0.42;
+}
+
+.stat-inactive dd {
+  color: #8ea0b5;
+}
+
 .legend {
   display: inline-block;
   width: 0.65rem;

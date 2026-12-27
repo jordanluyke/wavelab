@@ -22,7 +22,7 @@ import {
 import type { TransmissionMedium } from '@/app/lib/medium';
 import { Term } from '@/app/shared/term/term';
 
-const PAD = { left: 56, right: 18, top: 28, bottom: 36 };
+const PAD = { left: 56, right: 18, top: 42, bottom: 36 };
 const SAMPLES = 480;
 
 @Component({
@@ -95,7 +95,7 @@ export class LinePlot {
 
     this.drawMarkers(ctx, box);
     this.drawProbe(ctx, box, params.length);
-    this.drawPowerArrow(ctx, box);
+    this.drawTopLabels(ctx, box, params.length);
     this.drawYLabel(ctx, box, showV, showI);
   }
 
@@ -219,10 +219,6 @@ export class LinePlot {
     ctx.lineTo(x, box.pad.top + box.plotHeight);
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = COLORS.probe;
-    ctx.font = '10px "DM Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('probe', x, box.pad.top - 8);
   }
 
   private drawXAxis(ctx: CanvasRenderingContext2D, box: PlotBox, length: number): void {
@@ -277,19 +273,13 @@ export class LinePlot {
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = COLORS.transitionPoint;
-    ctx.font = '10px "DM Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('transition', x, box.pad.top - 8);
-
     ctx.fillStyle = COLORS.muted;
     ctx.font = '10px "DM Sans", sans-serif';
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
-    ctx.fillText('section 1', box.pad.left + 6, box.pad.top + 6);
+    ctx.fillText('section 1', box.pad.left + 6, box.pad.top + 28);
     ctx.textAlign = 'right';
-    ctx.fillText('section 2', box.pad.left + box.plotWidth - 6, box.pad.top + 6);
+    ctx.fillText('section 2', box.pad.left + box.plotWidth - 6, box.pad.top + 28);
 
     if (this.state.nodeLockedAtTransition()) {
       ctx.fillStyle = COLORS.transitionPoint;
@@ -298,13 +288,76 @@ export class LinePlot {
     }
   }
 
-  private drawPowerArrow(ctx: CanvasRenderingContext2D, box: PlotBox): void {
-    const label = this.state.powerLabel();
-    ctx.fillStyle = COLORS.power;
+  private drawTopLabels(ctx: CanvasRenderingContext2D, box: PlotBox, length: number): void {
     ctx.font = '11px "DM Sans", sans-serif';
+    ctx.fillStyle = COLORS.power;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText(label, box.pad.left + box.plotWidth, 8);
+    ctx.fillText(this.state.powerLabel(), box.pad.left + box.plotWidth, 6);
+
+    const labels: Array<{ text: string; x: number; color: string }> = [
+      {
+        text: 'probe',
+        x: xToPx(box, this.state.probeX(), length),
+        color: COLORS.probe,
+      },
+    ];
+    if (this.state.twoSection()) {
+      labels.push({
+        text: 'transition',
+        x: xToPx(box, this.state.params().transitionX, length),
+        color: COLORS.transitionPoint,
+      });
+    }
+    this.drawResolvedLabels(ctx, labels, box, box.pad.top - 6);
+  }
+
+  private drawResolvedLabels(
+    ctx: CanvasRenderingContext2D,
+    labels: Array<{ text: string; x: number; color: string }>,
+    box: PlotBox,
+    y: number,
+  ): void {
+    ctx.font = '10px "DM Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    const gap = 8;
+    const minX = box.pad.left;
+    const maxX = box.pad.left + box.plotWidth;
+    const placed = labels
+      .map((label) => ({ ...label, width: ctx.measureText(label.text).width }))
+      .sort((a, b) => a.x - b.x);
+
+    for (const label of placed) {
+      const half = label.width / 2;
+      label.x = Math.min(maxX - half, Math.max(minX + half, label.x));
+    }
+    for (let i = 1; i < placed.length; i++) {
+      const prev = placed[i - 1];
+      const curr = placed[i];
+      if (!prev || !curr) continue;
+      const overlap = prev.x + prev.width / 2 + gap - (curr.x - curr.width / 2);
+      if (overlap > 0) curr.x += overlap;
+    }
+    const last = placed[placed.length - 1];
+    if (last) {
+      const overflow = last.x + last.width / 2 - maxX;
+      if (overflow > 0) {
+        for (const label of placed) label.x -= overflow;
+      }
+    }
+    const first = placed[0];
+    if (first) {
+      const underflow = minX - (first.x - first.width / 2);
+      if (underflow > 0) {
+        for (const label of placed) label.x += underflow;
+      }
+    }
+
+    for (const label of placed) {
+      ctx.fillStyle = label.color;
+      ctx.fillText(label.text, label.x, y);
+    }
   }
 
   private drawYLabel(
