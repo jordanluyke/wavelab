@@ -22,8 +22,8 @@ export const GLOSSARY = {
     'Time-average power flowing toward the load. It is positive for traveling and hybrid waves, and zero for a pure standing wave.',
   viPhase:
     'Phase difference between voltage and current at the probe. About 0° for a traveling wave, and about 90° for a standing wave.',
-  node: 'A place where the wave swing is smallest. On a pure standing wave, a node stays at zero.',
-  antinode: 'A place where the wave swing is largest.',
+  node: 'A place where the voltage swing is smallest. On a pure standing wave, a voltage node stays at zero.',
+  antinode: 'A place where the voltage swing is largest.',
   probe: 'The movable sample point used for the waveform plot and the V–I portrait.',
   wavelength:
     'The line length measured in wavelengths. 0.25 λ is a quarter-wave line, N-A for voltage on an open load. 0.50 λ is a half-wave line, A-N-A.',
