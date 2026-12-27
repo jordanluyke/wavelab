@@ -11,9 +11,9 @@ fi
 
 npm run build
 
-site="$root/dist/waveline-lab/browser"
+site="$root/dist/waveline/browser"
 if [[ ! -f "$site/index.html" || ! -f "$site/CNAME" ]]; then
-  echo "Build did not produce dist/waveline-lab/browser with index.html and CNAME." >&2
+  echo "Build did not produce dist/waveline/browser with index.html and CNAME." >&2
   exit 1
 fi
 

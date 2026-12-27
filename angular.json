@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "waveline-lab": {
+    "waveline": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -59,10 +59,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "waveline-lab:build:production"
+              "buildTarget": "waveline:build:production"
             },
             "development": {
-              "buildTarget": "waveline-lab:build:development"
+              "buildTarget": "waveline:build:development"
             }
           },
           "defaultConfiguration": "development"
