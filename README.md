@@ -2,7 +2,7 @@
 
 An interactive Angular page for waves on a transmission line. It animates the incident wave, the reflected wave, and their sum, and it shows how the load reflection coefficient Γ turns a traveling wave into a hybrid or standing wave. A two-section view splits the line into two successive sections with a transition point and impedance ratio Z₂/Z₁.
 
-Angular 22, standalone components, signals, and zoneless change detection. Canvas plots, Tailwind CSS, and Vitest.
+Angular, standalone components, signals, and zoneless change detection. Canvas plots, Tailwind CSS, and Vitest.
 
 ## Setup
 
