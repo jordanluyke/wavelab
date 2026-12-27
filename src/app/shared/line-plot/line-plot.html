@@ -1,0 +1,31 @@
+<figure class="plot-card">
+  <figcaption class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="text-sm font-semibold tracking-wide text-slate-100">Transmission line</h2>
+    <p class="text-xs text-slate-400">
+      Click the line to move the
+      <app-term key="probe">probe</app-term>. Solid traces are V; dashed traces are
+      <app-term key="z0" align="end">{{ state.currentScaleLabel() }}</app-term>.
+      @if (state.twoSection()) {
+        The
+        <app-term key="transitionPoint">transition point</app-term>
+        splits the
+        <app-term key="firstSection">first section</app-term>
+        from the
+        <app-term key="secondSection">second section</app-term>. Peak second-section rise is
+        <app-term key="voltageRise">{{ state.voltageRiseLabel() }}×</app-term>.
+      }
+    </p>
+  </figcaption>
+  <canvas
+    #canvas
+    class="plot-canvas"
+    role="img"
+    [attr.aria-label]="
+      state.twoSection()
+        ? 'Animated voltage and current along two successive sections of a transmission line'
+        : 'Animated voltage and current along the transmission line'
+    "
+    (pointerdown)="onPointer($event)"
+    (pointermove)="onDrag($event)"
+  ></canvas>
+</figure>

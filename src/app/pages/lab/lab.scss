@@ -1,0 +1,51 @@
+.stat {
+  overflow: visible;
+  border: 1px solid #1e3142;
+  border-radius: 12px;
+  background: #0e1a24;
+  padding: 0.65rem 0.75rem;
+}
+
+.stat dt {
+  color: #8ea0b5;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat,
+section,
+figure {
+  overflow: visible;
+}
+
+.stat dd {
+  margin: 0.15rem 0 0;
+  color: #f8fafc;
+  font-size: 0.95rem;
+}
+
+.legend {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  border-radius: 999px;
+  vertical-align: -1px;
+}
+
+.incident {
+  background: #4ea1ff;
+}
+
+.reflected {
+  background: #ff6d6d;
+}
+
+.total {
+  background: #3ee0a0;
+}
+
+.transition {
+  background: #c4b5fd;
+}

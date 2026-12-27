@@ -1,0 +1,17 @@
+<span class="term" [class.term-end]="align() === 'end'" (mouseenter)="show()" (mouseleave)="hide()">
+  <button
+    type="button"
+    class="term-trigger"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="tipId"
+    [attr.aria-label]="name() ? 'Explain ' + name() : null"
+    (click)="toggle($event)"
+    (focus)="show()"
+    (blur)="hide()"
+  >
+    <ng-content />
+  </button>
+  @if (open()) {
+    <span class="term-tip" role="tooltip" [id]="tipId">{{ definition() }}</span>
+  }
+</span>

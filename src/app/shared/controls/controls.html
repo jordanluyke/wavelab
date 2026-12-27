@@ -1,0 +1,301 @@
+<section class="controls" aria-labelledby="controls-heading">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 id="controls-heading" class="text-sm font-semibold tracking-wide text-slate-100">
+      Controls
+    </h2>
+    <div class="flex gap-2">
+      <button type="button" class="btn" (click)="clock.toggle()">
+        {{ clock.playing() ? 'Pause' : 'Play' }}
+      </button>
+      <button type="button" class="btn" (click)="reset()">Reset</button>
+    </div>
+  </div>
+
+  <fieldset class="mb-4">
+    <legend class="label">
+      Line
+      <app-term key="twoSection" name="two-section line">?</app-term>
+    </legend>
+    <div class="seg seg-2" role="radiogroup" aria-label="Line topology">
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.topology() === 'uniform'"
+        [class.seg-btn-active]="state.topology() === 'uniform'"
+        (click)="setTopology('uniform')"
+      >
+        Uniform
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.topology() === 'two-section'"
+        [class.seg-btn-active]="state.topology() === 'two-section'"
+        (click)="setTopology('two-section')"
+      >
+        Two-section
+      </button>
+    </div>
+    <p class="hint">
+      Uniform is the default.
+      <app-term key="twoSection">Two-section</app-term>
+      splits the line into two successive sections with a
+      <app-term key="transitionPoint">transition point</app-term>
+      between them.
+    </p>
+  </fieldset>
+
+  <fieldset class="mb-4">
+    <legend class="label">
+      Wave type
+      <app-term key="regime" name="wave type">?</app-term>
+    </legend>
+    <div class="seg" role="radiogroup" aria-label="Wave type">
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.mode() === 'traveling'"
+        [class.seg-btn-active]="state.mode() === 'traveling'"
+        (click)="setMode('traveling')"
+      >
+        Traveling
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.mode() === 'standing'"
+        [class.seg-btn-active]="state.mode() === 'standing'"
+        (click)="setMode('standing')"
+      >
+        Standing
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.mode() === 'hybrid'"
+        [class.seg-btn-active]="state.mode() === 'hybrid'"
+        (click)="setMode('hybrid')"
+      >
+        Hybrid
+      </button>
+    </div>
+    <p class="hint">
+      <app-term key="traveling">Traveling</app-term>, <app-term key="standing">standing</app-term>,
+      or
+      <app-term key="hybrid">hybrid</app-term>
+    </p>
+  </fieldset>
+
+  <div class="field">
+    <div class="label">
+      <app-term key="wavelength">Line length</app-term>
+      {{ state.lineLengthLabel() }}
+    </div>
+    <input
+      type="range"
+      min="0.25"
+      max="4"
+      step="0.25"
+      aria-label="Line length in wavelengths"
+      [value]="state.wavesOnLine()"
+      (input)="onNumber($event, setWavesOnLine)"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label">
+      <app-term key="frequency">Frequency</app-term>
+      {{ state.frequencyLabel() }}
+    </div>
+    <input
+      type="range"
+      min="0.1"
+      max="1"
+      step="0.1"
+      aria-label="Frequency in hertz"
+      [value]="state.frequency()"
+      (input)="onNumber($event, setFrequency)"
+    />
+  </div>
+
+  @if (state.twoSection()) {
+    <div class="field">
+      <div class="label">
+        <app-term key="impedanceRatio">Z₂/Z₁</app-term>
+        {{ state.impedanceRatioLabel() }}
+      </div>
+      <input
+        type="range"
+        min="0.5"
+        max="10"
+        step="0.1"
+        aria-label="Impedance ratio Z2 over Z1"
+        [value]="state.impedanceRatio()"
+        (input)="onNumber($event, setImpedanceRatio)"
+      />
+      <p class="hint">
+        <app-term key="z1">Z₁</app-term> = {{ state.z1Label() }}, <app-term key="z2">Z₂</app-term> =
+        {{ state.z2Label() }}.
+        <app-term key="transformationRatio">√(Z₂/Z₁)</app-term>
+        = {{ state.transformationRatioLabel() }}. Transition
+        <app-term key="transitionGamma">|Γₜ|</app-term>
+        = {{ state.transitionGammaMag().toFixed(2) }}.
+      </p>
+    </div>
+
+    <div class="field">
+      <div class="label">
+        <app-term key="secondSection">Second section</app-term>
+        {{ state.secondSectionLabel() }}
+      </div>
+      <input
+        type="range"
+        min="0.25"
+        [max]="state.secondSectionMax()"
+        step="0.25"
+        aria-label="Second section length in wavelengths"
+        [value]="state.secondSectionLength()"
+        (input)="onNumber($event, setSecondSectionWaves)"
+      />
+      <p class="hint">
+        Transition point at x/L = {{ state.transitionLabel() }}. A 0.25 λ open second section locks
+        a voltage node at the <app-term key="transitionPoint">transition point</app-term>.
+      </p>
+    </div>
+  }
+
+  <div class="field">
+    <div class="label">
+      <app-term key="gammaMag">|Γ|</app-term>
+      {{ state.effectiveGammaMag().toFixed(2) }}
+    </div>
+    <input
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      aria-label="Reflection coefficient magnitude"
+      [value]="state.effectiveGammaMag()"
+      [disabled]="state.mode() !== 'hybrid'"
+      (input)="onNumber($event, setGammaMag)"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label">
+      <app-term key="gammaPhase">Γ phase</app-term>
+      {{ state.gammaPhaseDeg() }}°
+    </div>
+    <input
+      type="range"
+      min="0"
+      max="180"
+      step="1"
+      aria-label="Reflection coefficient phase"
+      [value]="state.gammaPhaseDeg()"
+      [disabled]="state.mode() === 'traveling'"
+      (input)="onNumber($event, setGammaPhase)"
+    />
+  </div>
+
+  <div class="field">
+    <div class="label">
+      <app-term key="probePosition">Probe x/L</app-term>
+      {{ state.probeX().toFixed(2) }}
+    </div>
+    <input
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      aria-label="Probe position"
+      [value]="state.probeX()"
+      (input)="onNumber($event, setProbe)"
+    />
+  </div>
+
+  <fieldset class="mb-4">
+    <legend class="label">Traces</legend>
+    <div class="seg" role="radiogroup" aria-label="Voltage and current traces">
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.traces() === 'voltage'"
+        [class.seg-btn-active]="state.traces() === 'voltage'"
+        (click)="setTraces('voltage')"
+      >
+        V
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.traces() === 'current'"
+        [class.seg-btn-active]="state.traces() === 'current'"
+        (click)="setTraces('current')"
+      >
+        I
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        role="radio"
+        [attr.aria-checked]="state.traces() === 'both'"
+        [class.seg-btn-active]="state.traces() === 'both'"
+        (click)="setTraces('both')"
+      >
+        Both
+      </button>
+    </div>
+    <p class="hint">
+      V is voltage. I is current, drawn as
+      <app-term key="z0" align="end">{{ state.currentScaleLabel() }}</app-term>.
+    </p>
+  </fieldset>
+
+  <fieldset class="checks">
+    <legend class="label">Show</legend>
+    <div class="check">
+      <label class="check-label">
+        <input
+          type="checkbox"
+          [checked]="state.showIncident()"
+          (change)="onCheck($event, setShowIncident)"
+        />
+        <span class="swatch incident"></span>
+        Incident
+      </label>
+      <app-term key="incident" name="incident wave">?</app-term>
+    </div>
+    <div class="check">
+      <label class="check-label">
+        <input
+          type="checkbox"
+          [checked]="state.showReflected()"
+          (change)="onCheck($event, setShowReflected)"
+        />
+        <span class="swatch reflected"></span>
+        Reflected
+      </label>
+      <app-term key="reflected" name="reflected wave">?</app-term>
+    </div>
+    <div class="check">
+      <label class="check-label">
+        <input
+          type="checkbox"
+          [checked]="state.showTotal()"
+          (change)="onCheck($event, setShowTotal)"
+        />
+        <span class="swatch total"></span>
+        Total
+      </label>
+      <app-term key="total" name="total wave">?</app-term>
+    </div>
+  </fieldset>
+</section>

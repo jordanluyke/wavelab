@@ -1,0 +1,100 @@
+<div class="mx-auto flex min-h-dvh max-w-7xl flex-col gap-4 px-4 py-5 md:px-6">
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-xs uppercase tracking-[0.18em] text-emerald-300">Waveline Lab</p>
+      <h1 class="text-2xl font-semibold text-slate-50 md:text-3xl">Transmission line waves</h1>
+      <p class="mt-1 max-w-2xl text-sm text-slate-400">
+        Watch an
+        <app-term key="incident">incident wave</app-term>
+        travel toward the
+        <app-term key="load">load</app-term>, reflect, and interfere. Switch among traveling,
+        standing, and hybrid patterns, and compare voltage with current. The two-section view adds a
+        <app-term key="transitionPoint">transition point</app-term>
+        between two successive sections. Dotted terms have a short explanation.
+      </p>
+    </div>
+    <p class="text-xs text-slate-500">
+      Space pauses · click the line to place the
+      <app-term key="probe">probe</app-term>
+    </p>
+  </header>
+
+  <dl class="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+    <div class="stat">
+      <dt><app-term key="regime">Regime</app-term></dt>
+      <dd>{{ state.regimeLabel() }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="gammaMag">|Γ|</app-term></dt>
+      <dd>{{ state.effectiveGammaMag().toFixed(2) }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="vswr">VSWR</app-term></dt>
+      <dd>{{ state.vswrLabel() }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="load">Load</app-term></dt>
+      <dd>{{ state.loadLabel() }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="averagePower">P_avg</app-term></dt>
+      <dd>{{ state.metrics().averagePower.toFixed(2) }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="viPhase">∠VI at probe</app-term></dt>
+      <dd>{{ state.viPhaseLabel() }}</dd>
+    </div>
+    <div class="stat">
+      <dt><app-term key="averagePower">Power flow</app-term></dt>
+      <dd>{{ state.powerLabel() }}</dd>
+    </div>
+    @if (state.twoSection()) {
+      <div class="stat">
+        <dt><app-term key="transitionGamma">|Γₜ|</app-term></dt>
+        <dd>{{ state.transitionGammaMag().toFixed(2) }}</dd>
+      </div>
+      <div class="stat">
+        <dt><app-term key="voltageRise">V rise</app-term></dt>
+        <dd>{{ state.voltageRiseLabel() }}×</dd>
+      </div>
+      <div class="stat">
+        <dt><app-term key="impedanceRatio">Z₂/Z₁</app-term></dt>
+        <dd>{{ state.impedanceRatioLabel() }}</dd>
+      </div>
+    }
+  </dl>
+
+  <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div class="flex flex-col gap-4">
+      <section class="rounded-2xl border border-slate-800 bg-[#0e1a24] p-3 md:p-4">
+        <app-line-plot />
+        <ul class="mt-3 flex flex-wrap gap-3 text-xs text-slate-400">
+          <li>
+            <span class="legend incident"></span> <app-term key="incident">Incident</app-term>
+          </li>
+          <li>
+            <span class="legend reflected"></span> <app-term key="reflected">Reflected</app-term>
+          </li>
+          <li><span class="legend total"></span> <app-term key="total">Total</app-term></li>
+          <li>
+            N <app-term key="node">node</app-term> · A
+            <app-term key="antinode">antinode</app-term>
+          </li>
+          @if (state.twoSection()) {
+            <li>
+              <span class="legend transition"></span>
+              <app-term key="transitionPoint">Transition point</app-term>
+              @if (state.nodeLockedAtTransition()) {
+                · voltage node locked
+              }
+            </li>
+          }
+        </ul>
+      </section>
+      <app-insight-plots />
+    </div>
+    <app-controls />
+  </div>
+
+  <app-info-panel />
+</div>

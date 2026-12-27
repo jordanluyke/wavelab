@@ -1,0 +1,35 @@
+<div class="grid gap-3 md:grid-cols-3">
+  <figure class="plot-card">
+    <figcaption class="mb-2 text-sm font-semibold text-slate-100">
+      <app-term key="instantaneousPower">Instantaneous power</app-term>
+    </figcaption>
+    <canvas
+      #powerCanvas
+      class="mini-canvas"
+      role="img"
+      aria-label="Instantaneous power along the line"
+    ></canvas>
+  </figure>
+  <figure class="plot-card">
+    <figcaption class="mb-2 text-sm font-semibold text-slate-100">
+      <app-term key="probe">Probe</app-term> waveforms
+    </figcaption>
+    <canvas
+      #scopeCanvas
+      class="mini-canvas"
+      role="img"
+      aria-label="Voltage and current versus time at the probe"
+    ></canvas>
+  </figure>
+  <figure class="plot-card">
+    <figcaption class="mb-2 text-sm font-semibold text-slate-100">
+      <app-term key="phasePortrait">V–I phase portrait</app-term>
+    </figcaption>
+    <canvas
+      #lissajousCanvas
+      class="mini-canvas portrait-canvas"
+      role="img"
+      aria-label="Voltage versus current at the probe"
+    ></canvas>
+  </figure>
+</div>

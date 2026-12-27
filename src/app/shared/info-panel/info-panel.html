@@ -1,0 +1,67 @@
+<section
+  class="rounded-2xl border border-slate-800 bg-[#0e1a24] p-4 md:p-5"
+  aria-labelledby="info-heading"
+>
+  <h2 id="info-heading" class="mb-3 text-sm font-semibold tracking-wide text-slate-100">
+    How <app-term key="gamma">Γ</app-term> shapes the wave
+  </h2>
+  <p class="mb-4 max-w-3xl text-sm leading-6 text-slate-300">
+    The
+    <app-term key="twoSection">two-section</app-term>
+    view follows Steinmetz’s compound circuit: two successive sections meet at a
+    <app-term key="transitionPoint">transition point</app-term>. Voltage and current are the same on
+    both sides, but the maximum values differ, so the phase angles of the waves change there. That
+    change is a partial reflection. If
+    <app-term key="impedance">impedance</app-term>
+    ratio
+    <app-term key="impedanceRatio">Z₂/Z₁</app-term>
+    is not 1, the
+    <app-term key="transformationRatio">transformation ratio</app-term>
+    √(Z₂/Z₁) is the factor by which maximum voltage rises, and maximum current falls, for the same
+    power. A quarter-wave open second section locks a voltage node at the transition point, and the
+    <app-term key="voltageRise">voltage rise</app-term>
+    grows with the ratio.
+  </p>
+  <p class="mb-4 max-w-3xl text-sm leading-6 text-slate-300">
+    <app-term key="gamma">Γ</app-term> is the reflection coefficient: how much of the incoming wave
+    the load sends back. The source launches a right-going voltage wave
+    <span class="font-mono text-sky-300">A cos(kx − ωt)</span>. The load reflects a left-going wave
+    whose size and phase are set by
+    <span class="font-mono text-rose-300">Γ = |Γ| e<sup>jφ</sup></span
+    >. Voltage adds the two waves; current subtracts them, which is why V and I can drift out of
+    phase.
+  </p>
+  <div class="grid gap-3 md:grid-cols-3">
+    <article class="rounded-xl border border-slate-800 bg-[#08131c] p-3">
+      <h3 class="mb-1 text-sm font-semibold text-sky-300">
+        <app-term key="traveling">Traveling</app-term> · |Γ| = 0
+      </h3>
+      <p class="text-sm leading-6 text-slate-300">
+        The load is <app-term key="matched">matched</app-term>, so nothing comes back. Crests march
+        toward the load, V and I stay in phase, the V–I portrait is a straight line, and average
+        power is positive.
+      </p>
+    </article>
+    <article class="rounded-xl border border-slate-800 bg-[#08131c] p-3">
+      <h3 class="mb-1 text-sm font-semibold text-amber-300">
+        <app-term key="standing">Standing</app-term> · |Γ| = 1
+      </h3>
+      <p class="text-sm leading-6 text-slate-300">
+        The load is lossless: open, short, or purely reactive.
+        <app-term key="node">Nodes</app-term> and <app-term key="antinode">antinodes</app-term> stay
+        put, V and I are in <app-term key="quadrature">quadrature</app-term>, the portrait is a
+        circle or ellipse, and average power is zero.
+      </p>
+    </article>
+    <article class="rounded-xl border border-slate-800 bg-[#08131c] p-3">
+      <h3 class="mb-1 text-sm font-semibold text-emerald-300">
+        <app-term key="hybrid">Hybrid</app-term> · 0 &lt; |Γ| &lt; 1
+      </h3>
+      <p class="text-sm leading-6 text-slate-300">
+        Part of the wave reflects. The standing pattern is incomplete, with partial nodes, V and I
+        sit between in-phase and quadrature, and net power still flows to the load, reduced by |Γ|².
+        φ slides the pattern.
+      </p>
+    </article>
+  </div>
+</section>

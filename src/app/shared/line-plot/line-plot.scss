@@ -1,0 +1,13 @@
+.plot-card {
+  margin: 0;
+}
+
+.plot-canvas {
+  display: block;
+  width: 100%;
+  height: min(52vh, 380px);
+  min-height: 240px;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
