@@ -58,20 +58,24 @@
     <app-term key="twoSection">two-section</app-term>
     line works
   </h2>
-  <p class="max-w-3xl text-sm leading-6 text-slate-300">
+  <p class="mb-3 max-w-3xl text-sm leading-6 text-slate-300">
     Two successive sections meet at a
-    <app-term key="transitionPoint">transition point</app-term>. Voltage and current stay the same
-    on both sides. If
+    <app-term key="transitionPoint">transition point</app-term>. Voltage and current are the same on
+    both sides of that point. If the
     <app-term key="impedance">impedance</app-term>
     ratio
     <app-term key="impedanceRatio">Z₂/Z₁</app-term>
-    is not 1, part of the wave reflects there, and each section keeps its own voltage-to-current
-    ratio. Steinmetz’s
+    is not 1, part of the wave reflects there. Each section keeps its own impedance, so the same
+    current can go with a different voltage.
+  </p>
+  <p class="max-w-3xl text-sm leading-6 text-slate-300">
+    Steinmetz’s
     <app-term key="transformationRatio">transformation ratio</app-term>
-    √(Z₂/Z₁) is the equal-power scaling of those maxima; on this driven line the observed peaks also
-    depend on reflection and the second-section length. A quarter-wave open second section locks a
-    voltage node at the transition point, and the
+    √(Z₂/Z₁) says how peak voltage and current would scale if both sections carried the same power:
+    voltage by that number, current by the reciprocal. On this line the peaks also depend on the
+    load and on the second-section length. An open quarter-wave second section puts a voltage node
+    at the transition point. The
     <app-term key="voltageRise">voltage rise</app-term>
-    grows with Z₂/Z₁.
+    at the load then grows with Z₂/Z₁, and the current peak stays at the transition point.
   </p>
 </section>

@@ -55,7 +55,7 @@ export const GLOSSARY = {
   impedanceRatio:
     'Z₂/Z₁ compares the two sections. Z is impedance: how much voltage a wave needs for a given current. Z₁ is the first section and Z₂ is the second. A ratio of 1 is a uniform line. A larger ratio raises the second-section voltage and strengthens the reflection at the transition point.',
   transformationRatio:
-    'Steinmetz’s transformation ratio, √(Z₂ / Z₁). Z is impedance, the voltage-to-current ratio of a wave. For two sections that carry the same power, maximum voltage scales by that ratio and maximum current by the reciprocal. On this driven line, reflection and the second-section length also set the observed peaks.',
+    'Steinmetz’s transformation ratio, √(Z₂ / Z₁). Z is impedance, the voltage-to-current ratio of a wave. If two sections carry the same power, peak voltage scales by this number and peak current by the reciprocal. The peaks on this line also depend on the load and the second-section length.',
   voltageRise:
     'Peak second-section voltage divided by the source amplitude. It grows as the impedance ratio Z₂ / Z₁ grows.',
   z1: 'Z₁ is the characteristic impedance of the first section: how much voltage that section carries for a given current. This lab holds Z₁ at 1.',
