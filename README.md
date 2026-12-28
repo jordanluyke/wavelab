@@ -36,7 +36,7 @@ Deploy builds that folder and pushes it to `gh-pages`. The first run creates the
 - Incident, reflected, and total traces
 - Voltage, current, or both
 - Uniform line, or two successive sections with a transition point
-- Impedance ratio Z₂/Z₁ from 0.5 to 10
+- Impedance ratio Z₂/Z₁ from 0.1 to 10
 - Second-section length in wavelengths
 
 The lab opens on a standing wave, a `2.00 λ` line, `0.5 Hz`, Γ phase `0°`, and voltage traces. Line length sets the pattern on the line. Frequency sets how fast that pattern oscillates. Changing frequency keeps the wave on the same point in its cycle. Changing line length on a standing or hybrid wave keeps the load on that same point; a traveling wave keeps the source.
