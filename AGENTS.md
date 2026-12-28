@@ -74,4 +74,4 @@ Tailwind CSS, with a few component Sass files for canvas and control chrome.
 - Load Γ is relative to the local Z. Transition-point Γ is computed from the second-section input impedance
 - Voltage and current are the same on both sides of the transition point. Current is drawn as I·Z₁ in two-section view
 - A 0.25 λ open second section locks a voltage node at the transition point; second-section voltage rise grows with Z₂/Z₁
-- Transformation ratio is √(Z₂/Z₁), following Steinmetz
+- Transformation ratio √(Z₂/Z₁) is Steinmetz’s equal-power scaling. Observed section peaks also depend on reflection and second-section length

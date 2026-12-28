@@ -59,18 +59,19 @@
     line works
   </h2>
   <p class="max-w-3xl text-sm leading-6 text-slate-300">
-    The two-section view follows Steinmetz’s compound circuit: two successive sections meet at a
-    <app-term key="transitionPoint">transition point</app-term>. Voltage and current are the same on
-    both sides, but the maximum values differ, so the phase angles of the waves change there. That
-    change is a partial reflection. If
+    Two successive sections meet at a
+    <app-term key="transitionPoint">transition point</app-term>. Voltage and current stay the same
+    on both sides. If
     <app-term key="impedance">impedance</app-term>
     ratio
     <app-term key="impedanceRatio">Z₂/Z₁</app-term>
-    is not 1, the
+    is not 1, part of the wave reflects there, and each section keeps its own voltage-to-current
+    ratio. Steinmetz’s
     <app-term key="transformationRatio">transformation ratio</app-term>
-    √(Z₂/Z₁) is the factor by which maximum voltage rises, and maximum current falls, for the same
-    power. A quarter-wave open second section locks a voltage node at the transition point, and the
+    √(Z₂/Z₁) is the equal-power scaling of those maxima; on this driven line the observed peaks also
+    depend on reflection and the second-section length. A quarter-wave open second section locks a
+    voltage node at the transition point, and the
     <app-term key="voltageRise">voltage rise</app-term>
-    grows with the ratio.
+    grows with Z₂/Z₁.
   </p>
 </section>

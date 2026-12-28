@@ -63,52 +63,58 @@ describe('CompoundLine', () => {
     expect(left.totalI.im).toBeCloseTo(right.totalI.im, 6);
   });
 
-  it('uses Steinmetz’s transformation ratio √(Z₂ / Z₁)', () => {
+  it('computes Steinmetz’s transformation ratio √(Z₂ / Z₁)', () => {
     expect(transformationRatioOf(params({ z0: 1, z2: 4 }))).toBeCloseTo(2, 8);
     expect(transformationRatioOf(params({ z0: 200, z2: 800 }))).toBeCloseTo(2, 8);
   });
 
-  it('satisfies Steinmetz equations (9) through (11) at the transition point', () => {
+  it('keeps each section’s peak V/I equal to that section’s Z', () => {
     const line = createCompoundLine(params({ z0: 1, z2: 4, gammaMag: 0, gammaPhase: 0 }));
-    const waves = line.steinmetzWaves();
-    const n = waves.transformationRatio;
+    const first = line.sectionMaxima(0, line.transitionX);
+    const second = line.sectionMaxima(line.transitionX, line.length);
 
-    expect(waves.ePrime / waves.e1).toBeCloseTo(Math.cos(waves.gamma1), 6);
-    expect(waves.iPrime / waves.i1).toBeCloseTo(Math.cos(waves.delta1), 6);
-    expect(waves.ePrime / waves.e2).toBeCloseTo(Math.cos(waves.gamma2), 6);
-    expect(waves.iPrime / waves.i2).toBeCloseTo(Math.cos(waves.delta2), 6);
-    expect(waves.e2 / waves.i2).toBeCloseTo(4, 5);
-    expect(n).toBeCloseTo(Math.sqrt(4), 8);
-
-    // Book identities for characteristic maxima: e₂ / e₁ = n and i₂ / i₁ = 1 / n.
-    const e1 = 1;
-    const i1 = 1;
-    const e2 = e1 * n;
-    const i2 = i1 / n;
-    expect(e1 / e2).toBeCloseTo(Math.sqrt(1 / 4), 8);
-    expect(i1 / i2).toBeCloseTo(Math.sqrt(4 / 1), 8);
-
-    const ePrime = 0.4;
-    const iPrime = 0.4;
-    const cosGamma1 = ePrime / e1;
-    const cosDelta1 = iPrime / i1;
-    const cosGamma2 = ePrime / e2;
-    const cosDelta2 = iPrime / i2;
-    expect(cosGamma2 / cosGamma1).toBeCloseTo(e1 / e2, 8);
-    expect(cosDelta2 / cosDelta1).toBeCloseTo(i1 / i2, 8);
-    expect(cosGamma1 * cosDelta1).toBeCloseTo(cosGamma2 * cosDelta2, 8);
+    expect(first.voltage / first.current).toBeCloseTo(1, 5);
+    expect(second.voltage / second.current).toBeCloseTo(4, 5);
   });
 
-  it('raises second-section voltage with the transformation ratio on a traveling wave', () => {
-    const book = createCompoundLine(params({ z0: 1, z2: 4, gammaMag: 0, gammaPhase: 0 }));
-    const waves = book.steinmetzWaves();
-    expect(waves.transformationRatio).toBeCloseTo(2, 8);
-    expect(waves.e2 / waves.e1).toBeGreaterThan(1);
-    expect(waves.i2 / waves.i1).toBeLessThan(1);
+  it('sets traveling-wave peaks from the junction transmission coefficients', () => {
+    const z1 = 1;
+    const z2 = 4;
+    const line = createCompoundLine(params({ z0: z1, z2, gammaMag: 0, gammaPhase: 0 }));
+    const first = line.sectionMaxima(0, line.transitionX);
+    const second = line.sectionMaxima(line.transitionX, line.length);
+    const transmittedV = (2 * z2) / (z1 + z2);
+    const transmittedI = (2 * z1) / (z1 + z2);
+    const n = transformationRatioOf(line.params);
+
+    expect(second.voltage).toBeCloseTo(transmittedV, 5);
+    expect(second.current).toBeCloseTo(transmittedI, 5);
+    expect(first.voltage).toBeCloseTo(1 + (z2 - z1) / (z2 + z1), 5);
+    expect(second.voltage / first.voltage).toBeCloseTo(1, 5);
+    expect(second.current / first.current).toBeCloseTo(0.25, 5);
+    expect(second.voltage / first.voltage).not.toBeCloseTo(n, 2);
+    expect(second.current / first.current).not.toBeCloseTo(1 / n, 2);
+    expect(line.voltageRise()).toBeCloseTo(transmittedV, 5);
 
     const mild = createCompoundLine(params({ z2: 2, gammaMag: 0 }));
     const steep = createCompoundLine(params({ z2: 8, gammaMag: 0 }));
     expect(steep.voltageRise()).toBeGreaterThan(mild.voltageRise());
+    expect(mild.voltageRise()).toBeCloseTo((2 * 2) / (1 + 2), 5);
+    expect(steep.voltageRise()).toBeCloseTo((2 * 8) / (1 + 8), 5);
+  });
+
+  it('raises open quarter-wave load voltage with Z₂ / Z₁', () => {
+    const line = createCompoundLine(
+      params({ z2: 6, gammaMag: 1, gammaPhase: 0, transitionX: 0.75 }),
+    );
+    const first = line.sectionMaxima(0, line.transitionX);
+    const second = line.sectionMaxima(line.transitionX, line.length);
+
+    expect(first.voltage).toBeCloseTo(2, 5);
+    expect(second.voltage).toBeCloseTo(12, 4);
+    expect(second.voltage / first.voltage).toBeCloseTo(6, 4);
+    expect(second.voltage / first.voltage).not.toBeCloseTo(Math.sqrt(6), 2);
+    expect(line.voltageRise()).toBeCloseTo(12, 4);
   });
 
   it('represents the transition as a partial reflection when Z₂ ≠ Z₁', () => {

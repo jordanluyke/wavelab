@@ -1,25 +1,18 @@
 /**
- * Compound circuit of two successive sections, after Steinmetz.
+ * Two successive transmission-line sections, the compound circuit Steinmetz
+ * described.
  *
  * First section Z₁ from the source to the transition point, second section Z₂
- * from the transition point to the load. At the transition point the current
- * and voltage are the same in both sections. The maximum voltage and current
- * of the two sections differ, so the phase angles differ there.
+ * from the transition point to the load. Voltage and current are the same on
+ * both sides of the transition. If Z₂ ≠ Z₁, the junction reflects part of the
+ * wave, and each section keeps its own V/I ratio.
  *
- * Transformation ratio:
- *   n = √(Z₂ / Z₁)
- *   e₂ / e₁ = n
- *   i₂ / i₁ = 1 / n
+ * Steinmetz’s transformation ratio is n = √(Z₂ / Z₁). For two sections that
+ * carry the same power, maximum voltage scales by n and maximum current by
+ * 1/n. This lab is a driven steady-state line, so the observed section peaks
+ * also depend on reflection and on the second-section length.
  *
- * Steinmetz equations (9)–(11), with e′ and i′ the transition-point values:
- *   e′ / e₁ = cos γ₁,   i′ / i₁ = cos δ₁
- *   e′ / e₂ = cos γ₂,   i′ / i₂ = cos δ₂
- *   cos γ₂ / cos γ₁ = e₁ / e₂ = √(Z₁ / Z₂)
- *   cos δ₂ / cos δ₁ = i₁ / i₂ = √(Z₂ / Z₁)
- *   cos γ₁ cos δ₁ = cos γ₂ cos δ₂
- *
- * The change of voltage and current by the transformation ratio is also a
- * partial reflection. The second-section input impedance sets
+ * The second-section input impedance sets
  *
  *   Γ₂ = Γ_L e^{+j 2 k L₂}
  *   Z_in2 = Z₂ (1 + Γ₂) / (1 − Γ₂)
@@ -65,23 +58,6 @@ export interface TransitionState {
   inputImpedance: Complex;
   voltage: Complex;
   current: Complex;
-}
-
-export interface SteinmetzWaves {
-  /** Transition-point voltage and current, the same in both sections. */
-  ePrime: number;
-  iPrime: number;
-  /** Maximum voltage and current of the first section. */
-  e1: number;
-  i1: number;
-  /** Maximum voltage and current of the second section. */
-  e2: number;
-  i2: number;
-  gamma1: number;
-  delta1: number;
-  gamma2: number;
-  delta2: number;
-  transformationRatio: number;
 }
 
 const OPEN_DENOM = 1e-10;
@@ -240,35 +216,8 @@ export class CompoundLine implements TransmissionMedium {
     return this.sectionMaxima(this.transitionX, this.length, samples).voltage / amplitude;
   }
 
-  /**
-   * Steinmetz maxima and transition-point phase angles.
-   * e and i are the section maxima; e′ and i′ are the shared transition values.
-   */
-  steinmetzWaves(samples = 240): SteinmetzWaves {
-    const first = this.sectionMaxima(0, this.transitionX, samples);
-    const second = this.sectionMaxima(this.transitionX, this.length, samples);
-    const ePrime = mag(this.transition.voltage);
-    const iPrime = mag(this.transition.current);
-    return {
-      ePrime,
-      iPrime,
-      e1: first.voltage,
-      i1: first.current,
-      e2: second.voltage,
-      i2: second.current,
-      gamma1: phaseAngle(ePrime, first.voltage),
-      delta1: phaseAngle(iPrime, first.current),
-      gamma2: phaseAngle(ePrime, second.voltage),
-      delta2: phaseAngle(iPrime, second.current),
-      transformationRatio: transformationRatioOf(this.params),
-    };
-  }
-
-  private sectionMaxima(
-    from: number,
-    to: number,
-    samples: number,
-  ): { voltage: number; current: number } {
+  /** Peak |V| and |I| on a closed interval of the line. */
+  sectionMaxima(from: number, to: number, samples = 240): { voltage: number; current: number } {
     let voltage = 0;
     let current = 0;
     const span = Math.max(to - from, 0);
@@ -296,12 +245,6 @@ export class CompoundLine implements TransmissionMedium {
 
 export function createCompoundLine(params: MediumParams): CompoundLine {
   return new CompoundLine(params);
-}
-
-function phaseAngle(transitionValue: number, maximum: number): number {
-  if (maximum <= 1e-12) return 0;
-  const cosine = Math.min(1, Math.max(-1, transitionValue / maximum));
-  return Math.acos(cosine);
 }
 
 function packPhasors(incidentV: Complex, reflectedV: Complex, z0: number): FieldPhasors {
